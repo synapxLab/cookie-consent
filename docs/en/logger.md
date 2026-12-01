@@ -31,6 +31,7 @@ window.CookieConsent.init({
 | `endpoint` | string | '' | API logging URL |
 | `apiKey` | string | null | API Key (sk-live-xxx) |
 | `anonymousId` | boolean | true | Generate anonymous ID |
+| `expanded` | boolean | true | "Consent proof" section expanded when the panel opens (`false`: collapsed, opened on click) |
 | `retries` | number | 3 | Retry attempts on failure |
 | `timeout` | number | 5000 | Timeout in ms |
 | `headers` | object | {} | Custom HTTP headers |

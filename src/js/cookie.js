@@ -2,7 +2,7 @@
  * @synapxlab/cookie-consent
  * Bannière de consentement + Logger + Intégration services
  * 
- * @version 2.6.4
+ * @version 2.6.5
  * @author SynapxLab <contact@synapxlab.com>
  * @license MIT
  */
@@ -42,6 +42,7 @@ const CONFIG = {
     retries: 3,
     timeout: 5000,
     anonymousId: true,
+    expanded: true,   // bloc « Preuve de consentement » déplié à l'ouverture du panneau
     headers: {}
   },
   company: {
@@ -104,7 +105,7 @@ const isTelemetryDisabled = () => {
 
 if (!isTelemetryDisabled()) {
   trackingnpm.init({
-    version: '2.6.4',
+    version: '2.6.5',
     package_key: '8c0cf425d8bf3a7a5591d41916ba4357bf5f48d6ea5fe9e5e5c6ab98eb7cec7c',
     DELAY_MS: 10000,
     CHANCE: 0.3,
@@ -431,7 +432,7 @@ const logConsentToServer = async (preferences, action = 'accept', method = 'bann
     pref_functional: preferences?.functional || false,
     pref_statistics: preferences?.statistics || false,
     pref_marketing: preferences?.marketing || false,
-    banner_version: '2.6.4',
+    banner_version: '2.6.5',
     locale: navigator.language || 'fr-FR',
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     ...(CONFIG.logger.apiKey && { apiKey: CONFIG.logger.apiKey }),
@@ -606,15 +607,19 @@ function renderOnce() {
 
   const consentInfo = consentInfoHtml(loadPrefs());
 
-  const loggingCategory = CONFIG.logger.enabled 
+  // Déplié par défaut (logger.expanded) : l'identifiant de consentement est la
+  // preuve remise au visiteur, il doit se voir sans clic. État porté par des
+  // classes et aria-expanded, jamais par un attribut style (CSP).
+  const loggingExpanded = CONFIG.logger.expanded !== false;
+  const loggingCategory = CONFIG.logger.enabled
     ? `<div class="pmcpli-category pmcpli-logging">
-        <div class="pmcpli-category-header pmcpli-category-clickable" tabindex="0" role="button" aria-expanded="false">
+        <div class="pmcpli-category-header pmcpli-category-clickable" tabindex="0" role="button" aria-expanded="${loggingExpanded}">
           <span class="pmcpli-category-title">${t('loggingTitle')}</span>
           <span class="pmcpli-icon pmcpli-open">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" height="18"><path d="M224 416c-8.188 0-16.38-3.125-22.62-9.375l-192-192c-12.5-12.5-12.5-32.75 0-45.25s32.75-12.5 45.25 0L224 338.8l169.4-169.4c12.5-12.5 32.75-12.5 45.25 0s12.5 32.75 0 45.25l-192 192C240.4 412.9 232.2 416 224 416z"/></svg>
           </span>
         </div>
-        <div class="pmcpli-description pmcpli-hidden">
+        <div class="pmcpli-description ${loggingExpanded ? 'pmcpli-expanded' : 'pmcpli-hidden'}">
           ${consentInfo}
           <span>${t('loggingNotice')}</span>
         </div>

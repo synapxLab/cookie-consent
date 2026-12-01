@@ -246,6 +246,9 @@ $cookie-themes: (
     display: inline-flex;
     svg { width: 18px; height: 18px; transform: rotate(0deg); transition: transform .2s ease; fill: var(--cc-muted); }
   }
+  // Catégorie dépliée dès le rendu (logger.expanded) : flèche tournée sans style inline.
+  .pmcpli-category-header[aria-expanded="true"] .pmcpli-icon svg { transform: rotate(180deg); }
+  .pmcpli-description.pmcpli-expanded { display: block; }
 
   .pmcpli-description {
     margin-top: 8px; color: color-mix(in srgb, var(--cc-text) 70%, #4b5563 30%);

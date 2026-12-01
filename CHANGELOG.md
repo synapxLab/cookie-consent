@@ -5,6 +5,12 @@ Tous les changements notables de `@synapxlab/cookie-consent` seront documentés 
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 et ce projet respecte le [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.5] - 2026-12-01
+
+### 🔄 Modifié
+
+- **Bloc « Preuve de consentement » déplié par défaut** : la date et l'identifiant de consentement sont la preuve remise au visiteur ; ils restaient cachés derrière un clic sur le titre du bloc. Ils sont désormais visibles dès l'ouverture du panneau, le bloc reste repliable. Nouvelle option `logger.expanded` (défaut `true`) ; `expanded: false` rétablit l'ancien comportement. L'état initial passe par des classes et `aria-expanded`, sans attribut `style` (compatible CSP stricte).
+
 ## [2.6.4] - 2026-12-01
 
 ### 🐛 Corrigé
