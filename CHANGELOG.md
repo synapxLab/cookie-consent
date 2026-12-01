@@ -5,6 +5,12 @@ Tous les changements notables de `@synapxlab/cookie-consent` seront documentés 
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 et ce projet respecte le [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.4] - 2026-12-01
+
+### 🐛 Corrigé
+
+- **Identifiant de consentement absent du panneau juste après le choix** : le bloc « Preuve de consentement » (date et identifiant renvoyés par le journal) n'était construit qu'au montage du bandeau. Après « Tout accepter », « Tout refuser » ou « Enregistrer mes préférences », le panneau rouvert sur la même page n'affichait donc pas l'identifiant : il n'apparaissait qu'après un rechargement. Le bloc est désormais mis à jour dès la réponse du journal, et retiré quand les préférences sont supprimées. La date et l'identifiant sont échappés avant insertion.
+
 ## [2.6.3] - 2026-11-13
 
 ### 🔄 Modifié

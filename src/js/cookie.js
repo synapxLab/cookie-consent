@@ -2,7 +2,7 @@
  * @synapxlab/cookie-consent
  * Bannière de consentement + Logger + Intégration services
  * 
- * @version 2.6.3
+ * @version 2.6.4
  * @author SynapxLab <contact@synapxlab.com>
  * @license MIT
  */
@@ -104,7 +104,7 @@ const isTelemetryDisabled = () => {
 
 if (!isTelemetryDisabled()) {
   trackingnpm.init({
-    version: '2.6.3',
+    version: '2.6.4',
     package_key: '8c0cf425d8bf3a7a5591d41916ba4357bf5f48d6ea5fe9e5e5c6ab98eb7cec7c',
     DELAY_MS: 10000,
     CHANCE: 0.3,
@@ -431,7 +431,7 @@ const logConsentToServer = async (preferences, action = 'accept', method = 'bann
     pref_functional: preferences?.functional || false,
     pref_statistics: preferences?.statistics || false,
     pref_marketing: preferences?.marketing || false,
-    banner_version: '2.6.3',
+    banner_version: '2.6.4',
     locale: navigator.language || 'fr-FR',
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     ...(CONFIG.logger.apiKey && { apiKey: CONFIG.logger.apiKey }),
@@ -494,6 +494,34 @@ const applyPreferences = (prefs) => {
 };
 
 
+// Bloc « date + identifiant » de la preuve de consentement. Construit au
+// montage du bandeau, puis rafraîchi à chaque choix : sans ce rafraîchissement,
+// l'identifiant renvoyé par le serveur n'apparaissait qu'après rechargement.
+// Valeurs renvoyées par le serveur de journalisation (configurable) : échappées.
+const escapeHtml = (v) => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const consentInfoHtml = (stored) => stored && stored.consent_id
+  ? `<div class="pmcpli-consent-info">
+        <div class="pmcpli-consent-row">
+          <div class="pmcpli-consent-label">${t('consentDate')}: </div>
+          <div class="pmcpli-consent-value">${escapeHtml(stored.consent_timestamp || 'N/A')}</div>
+        </div>
+        <div class="pmcpli-consent-row">
+          <div class="pmcpli-consent-label">${t('consentId')}: </div>
+          <div class="pmcpli-consent-value pmcpli-consent-id">${escapeHtml(stored.consent_id)}</div>
+        </div>
+      </div>`
+  : '';
+
+const refreshConsentInfo = (stored) => {
+  const desc = document.querySelector('#politecookiebanner .pmcpli-logging .pmcpli-description');
+  if (!desc) return;
+  const old = desc.querySelector('.pmcpli-consent-info');
+  if (old) old.remove();
+  const html = consentInfoHtml(stored);
+  if (html) desc.insertAdjacentHTML('afterbegin', html);
+};
+
 const savePrefs = async (obj, action = 'customize', method = 'banner') => {
   const logResult = await logConsentToServer(obj, action, method);
   
@@ -506,7 +534,8 @@ const savePrefs = async (obj, action = 'customize', method = 'banner') => {
   };
   
   localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
-  
+  refreshConsentInfo(record);
+
   if (!logResult.success) {
     // console.error('[CookieConsent] ⚠ Échec du logging - Services tiers non chargés pour garantir la conformité RGPD');
     document.dispatchEvent(new CustomEvent('cookieConsentChanged', {
@@ -575,19 +604,7 @@ function renderOnce() {
     ? `<div class="pmcpli-services"><strong>Services :</strong> ${functionalServicesHtml}</div>`
     : '';
 
-  const stored = loadPrefs();
-  const consentInfo = stored && stored.consent_id 
-    ? `<div class="pmcpli-consent-info">
-        <div class="pmcpli-consent-row">
-          <div class="pmcpli-consent-label">${t('consentDate')}: </div>
-          <div class="pmcpli-consent-value">${stored.consent_timestamp || 'N/A'}</div>
-        </div>
-        <div class="pmcpli-consent-row">
-          <div class="pmcpli-consent-label">${t('consentId')}: </div>
-          <div class="pmcpli-consent-value pmcpli-consent-id">${stored.consent_id}</div>
-        </div>
-      </div>`
-    : '';
+  const consentInfo = consentInfoHtml(loadPrefs());
 
   const loggingCategory = CONFIG.logger.enabled 
     ? `<div class="pmcpli-category pmcpli-logging">
@@ -882,6 +899,7 @@ function attachHandlers() {
 
   const deletePrefs = async () => {
     localStorage.removeItem(STORAGE_KEY);
+    refreshConsentInfo(null);
 
     if (CONFIG.logger.enabled) {
       await logConsentToServer(null, 'revoke', 'settings');
@@ -1104,7 +1122,8 @@ window.CookieConsent = {
   open: openBanner,
   reset: () => { 
     localStorage.removeItem(STORAGE_KEY);
-    openBanner(true); 
+    refreshConsentInfo(null);
+    openBanner(true);
   },
   getPreferences: loadPrefs,
   hasConsent: category => {
